@@ -1,6 +1,6 @@
-# Complex Database Query Engine
+# Database Query Engine
 
-## Assignment 3: Advanced Database Operations with Node.js & PostgreSQL
+## Advanced Database Operations with Node.js & PostgreSQL
 
 A comprehensive Node.js application demonstrating advanced database operations including cross joins, complex aggregations, transactions, and query optimization techniques.
 
