@@ -1,0 +1,42 @@
+{
+  "name": "complex-database-query-engine",
+  "version": "1.0.0",
+  "description": "Advanced Node.js application demonstrating complex database operations, cross joins, transactions, and query optimization",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "setup": "node setup/database-setup.js",
+    "test": "node test/test-queries.js",
+    "performance": "node performance/benchmark.js"
+  },
+  "keywords": [
+    "nodejs",
+    "postgresql",
+    "database",
+    "cross-join",
+    "transactions",
+    "sql",
+    "performance",
+    "optimization"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "csv-parser": "^3.0.0",
+    "dotenv": "^16.3.1",
+    "express": "^5.1.0",
+    "fast-csv": "^4.3.6",
+    "pg": "^8.11.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/complex-database-query-engine.git"
+  }
+}

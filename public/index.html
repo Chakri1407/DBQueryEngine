@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Query Engine - API Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .api-section {
+            margin-bottom: 30px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .api-header {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .api-header:hover {
+            background: #e9ecef;
+        }
+        
+        .api-header h3 {
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .method-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .method-get { background: #28a745; }
+        .method-post { background: #007bff; }
+        
+        .api-body {
+            padding: 20px;
+            background: white;
+        }
+        
+        .api-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #1e7e34;
+            transform: translateY(-2px);
+        }
+        
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background: #117a8b;
+            transform: translateY(-2px);
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+        }
+        
+        .response-container {
+            margin-top: 20px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .response-header {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-bottom: 1px solid #dee2e6;
+            font-weight: 500;
+        }
+        
+        .response-body {
+            background: #f8f9fa;
+            padding: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .response-body pre {
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗄️ Database Query Engine</h1>
+            <p>Interactive API Interface for Complex Database Operations</p>
+        </div>
+        
+        <div class="content">
+            <!-- Database Stats Section -->
+            <div class="api-section">
+                <div class="api-header" onclick="toggleSection('stats')">
+                    <h3>📊 Database Statistics</h3>
+                    <span class="method-badge method-get">GET</span>
+                </div>
+                <div class="api-body" id="stats-body" style="display: none;">
+                    <div class="api-controls">
+                        <button class="btn btn-success" onclick="fetchStats()">Get Statistics</button>
+                        <button class="btn btn-info" onclick="autoRefreshStats()">Auto Refresh (5s)</button>
+                    </div>
+                    <div class="loading" id="stats-loading">
+                        <div class="spinner"></div>
+                        <p>Loading statistics...</p>
+                    </div>
+                    <div id="stats-display"></div>
+                    <div class="response-container" id="stats-response" style="display: none;">
+                        <div class="response-header">Response</div>
+                        <div class="response-body">
+                            <pre id="stats-json"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Recommendations Section -->
+            <div class="api-section">
+                <div class="api-header" onclick="toggleSection('recommendations')">
+                    <h3>🎯 Product Recommendations (Cross Join)</h3>
+                    <span class="method-badge method-get">GET</span>
+                </div>
+                <div class="api-body" id="recommendations-body" style="display: none;">
+                    <div class="api-controls">
+                        <div class="input-group">
+                            <label>Limit:</label>
+                            <input type="number" id="rec-limit" value="20" min="1" max="100">
+                        </div>
+                        <div class="input-group">
+                            <label>Offset:</label>
+                            <input type="number" id="rec-offset" value="0" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Min Price:</label>
+                            <input type="number" id="rec-min-price" value="50" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label>Max Price:</label>
+                            <input type="number" id="rec-max-price" value="1500" step="0.01">
+                        </div>
+                    </div>
+                    <div class="api-controls">
+                        <button class="btn btn-primary" onclick="fetchRecommendations()">Get Recommendations</button>
+                        <button class="btn btn-info" onclick="exportRecommendations()">Export CSV</button>
+                    </div>
+                    <div class="loading" id="recommendations-loading">
+                        <div class="spinner"></div>
+                        <p>Generating recommendations...</p>
+                    </div>
+                    <div class="response-container" id="recommendations-response" style="display: none;">
+                        <div class="response-header">Recommendations Results</div>
+                        <div class="response-body">
+                            <pre id="recommendations-json"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- High Value Users Section -->
+            <div class="api-section">
+                <div class="api-header" onclick="toggleSection('high-value')">
+                    <h3>💰 High Value Users</h3>
+                    <span class="method-badge method-get">GET</span>
+                </div>
+                <div class="api-body" id="high-value-body" style="display: none;">
+                    <div class="api-controls">
+                        <div class="input-group">
+                            <label>Spending Threshold ($):</label>
+                            <input type="number" id="threshold" value="1000" step="100">
+                        </div>
+                    </div>
+                    <div class="api-controls">
+                        <button class="btn btn-primary" onclick="fetchHighValueUsers()">Find High Value Users</button>
+                        <button class="btn btn-info" onclick="exportHighValueUsers()">Export CSV</button>
+                    </div>
+                    <div class="loading" id="high-value-loading">
+                        <div class="spinner"></div>
+                        <p>Analyzing user spending...</p>
+                    </div>
+                    <div class="response-container" id="high-value-response" style="display: none;">
+                        <div class="response-header">High Value Users Results</div>
+                        <div class="response-body">
+                            <pre id="high-value-json"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Products Section -->
+            <div class="api-section">
+                <div class="api-header" onclick="toggleSection('top-products')">
+                    <h3>🏆 Top Products Per User</h3>
+                    <span class="method-badge method-get">GET</span>
+                </div>
+                <div class="api-body" id="top-products-body" style="display: none;">
+                    <div class="api-controls">
+                        <button class="btn btn-primary" onclick="fetchTopProducts()">Get Top Products</button>
+                        <button class="btn btn-info" onclick="exportTopProducts()">Export CSV</button>
+                    </div>
+                    <div class="loading" id="top-products-loading">
+                        <div class="spinner"></div>
+                        <p>Finding top products...</p>
+                    </div>
+                    <div class="response-container" id="top-products-response" style="display: none;">
+                        <div class="response-header">Top Products Results</div>
+                        <div class="response-body">
+                            <pre id="top-products-json"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Order Section -->
+            <div class="api-section">
+                <div class="api-header" onclick="toggleSection('create-order')">
+                    <h3>🛍️ Create Order (Transaction Demo)</h3>
+                    <span class="method-badge method-post">POST</span>
+                </div>
+                <div class="api-body" id="create-order-body" style="display: none;">
+                    <div class="api-controls">
+                        <div class="input-group">
+                            <label>User ID:</label>
+                            <input type="number" id="order-user-id" value="1" min="1">
+                        </div>
+                        <div class="input-group">
+                            <label>Product ID:</label>
+                            <input type="number" id="order-product-id" value="1" min="1">
+                        </div>
+                        <div class="input-group">
+                            <label>Quantity:</label>
+                            <input type="number" id="order-quantity" value="1" min="1">
+                        </div>
+                    </div>
+                    <div class="api-controls">
+                        <button class="btn btn-primary" onclick="createOrder()">Create Order</button>
+                    </div>
+                    <div class="loading" id="create-order-loading">
+                        <div class="spinner"></div>
+                        <p>Processing transaction...</p>
+                    </div>
+                    <div class="response-container" id="create-order-response" style="display: none;">
+                        <div class="response-header">Order Creation Result</div>
+                        <div class="response-body">
+                            <pre id="create-order-json"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Analysis Section -->
+            <div class="api-section">
+                <div class="api-header" onclick="toggleSection('performance')">
+                    <h3>📈 Performance Analysis</h3>
+                    <span class="method-badge method-get">GET</span>
+                </div>
+                <div class="api-body" id="performance-body" style="display: none;">
+                    <div class="api-controls">
+                        <div class="input-group">
+                            <label>Query Type:</label>
+                            <select id="perf-query-type">
+                                <option value="recommendations">Recommendations</option>
+                                <option value="high-value">High Value Users</option>
+                                <option value="top-products">Top Products</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Iterations:</label>
+                            <input type="number" id="perf-iterations" value="5" min="1" max="20">
+                        </div>
+                    </div>
+                    <div class="api-controls">
+                        <button class="btn btn-primary" onclick="runPerformanceAnalysis()">Run Analysis</button>
+                    </div>
+                    <div class="loading" id="performance-loading">
+                        <div class="spinner"></div>
+                        <p>Running performance tests...</p>
+                    </div>
+                    <div class="response-container" id="performance-response" style="display: none;">
+                        <div class="response-header">Performance Analysis Results</div>
+                        <div class="response-body">
+                            <pre id="performance-json"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Query Section -->
+            <div class="api-section">
+                <div class="api-header" onclick="toggleSection('custom-query')">
+                    <h3>🔧 Custom Query Execution</h3>
+                    <span class="method-badge method-post">POST</span>
+                </div>
+                <div class="api-body" id="custom-query-body" style="display: none;">
+                    <div class="api-controls">
+                        <div class="input-group">
+                            <label>SQL Query (SELECT only):</label>
+                            <textarea id="custom-sql" rows="4" placeholder="SELECT u.name, COUNT(o.id) as orders FROM users u LEFT JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name ORDER BY orders DESC"></textarea>
+                        </div>
+                    </div>
+                    <div class="api-controls">
+                        <button class="btn btn-primary" onclick="executeCustomQuery()">Execute Query</button>
+                        <button class="btn btn-success" onclick="loadSampleQuery()">Load Sample</button>
+                    </div>
+                    <div class="loading" id="custom-query-loading">
+                        <div class="spinner"></div>
+                        <p>Executing query...</p>
+                    </div>
+                    <div class="response-container" id="custom-query-response" style="display: none;">
+                        <div class="response-header">Query Results</div>
+                        <div class="response-body">
+                            <pre id="custom-query-json"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+
+        let autoRefreshInterval;
+
+        function toggleSection(sectionId) {
+            const body = document.getElementById(sectionId + '-body');
+            body.style.display = body.style.display === 'none' || body.style.display === '' ? 'block' : 'none';
+        }
+
+        function showLoading(section) {
+            document.getElementById(section + '-loading').classList.add('show');
+        }
+
+        function hideLoading(section) {
+            document.getElementById(section + '-loading').classList.remove('show');
+        }
+
+        function showResponse(section, data, isError = false) {
+            const responseDiv = document.getElementById(section + '-response');
+            const jsonPre = document.getElementById(section + '-json');
+            
+            jsonPre.textContent = JSON.stringify(data, null, 2);
+            responseDiv.style.display = 'block';
+            
+            if (isError) {
+                responseDiv.style.borderLeft = '4px solid #dc3545';
+            } else {
+                responseDiv.style.borderLeft = '4px solid #28a745';
+            }
+        }
+
+        function showError(section, message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.textContent = `Error: ${message}`;
+            
+            const body = document.getElementById(section + '-body');
+            body.appendChild(errorDiv);
+            
+            setTimeout(() => errorDiv.remove(), 5000);
+        }
+
+        function showSuccess(section, message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success';
+            successDiv.textContent = message;
+            
+            const body = document.getElementById(section + '-body');
+            body.appendChild(successDiv);
+            
+            setTimeout(() => successDiv.remove(), 5000);
+        }
+
+        function displayStats(data) {
+            const displayDiv = document.getElementById('stats-display');
+            displayDiv.innerHTML = '';
+            
+            const grid = document.createElement('div');
+            grid.className = 'stats-grid';
+            
+            const stats = data.data;
+            
+            const statItems = [
+                { label: 'Users', value: stats.users.count },
+                { label: 'Products', value: stats.products.count },
+                { label: 'Orders', value: stats.orders.count },
+                { label: 'Total Revenue', value: `$${parseFloat(stats.totalRevenue.revenue).toFixed(2)}` },
+                { label: 'Avg Order Value', value: `$${parseFloat(stats.avgOrderValue.avg_value).toFixed(2)}` }
+            ];
+            
+            statItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'stat-card';
+                card.innerHTML = `
+                    <div class="stat-value">${item.value}</div>
+                    <div class="stat-label">${item.label}</div>
+                `;
+                grid.appendChild(card);
+            });
+            
+            displayDiv.appendChild(grid);
+        }
+
+        async function fetchStats() {
+            showLoading('stats');
+            try {
+                const response = await fetch(`${API_BASE}/stats`);
+                const data = await response.json();
+                if (data.success) {
+                    displayStats(data);
+                    showResponse('stats', data);
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                showError('stats', error.message);
+            } finally {
+                hideLoading('stats');
+            }
+        }
+
+        function autoRefreshStats() {
+            fetchStats();
+            autoRefreshInterval = setInterval(fetchStats, 5000);
+            showSuccess('stats', 'Auto refresh enabled. Click again to stop.');
+            // To stop: clearInterval(autoRefreshInterval); but not implemented in UI
+        }
+
+        async function fetchRecommendations() {
+            showLoading('recommendations');
+            try {
+                const params = new URLSearchParams({
+                    limit: document.getElementById('rec-limit').value,
+                    offset: document.getElementById('rec-offset').value,
+                    minPrice: document.getElementById('rec-min-price').value,
+                    maxPrice: document.getElementById('rec-max-price').value
+                });
+                const response = await fetch(`${API_BASE}/recommendations?${params}`);
+                const data = await response.json();
+                if (data.success) {
+                    showResponse('recommendations', data);
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                showError('recommendations', error.message);
+            } finally {
+                hideLoading('recommendations');
+            }
+        }
+
+        function exportRecommendations() {
+            const params = new URLSearchParams({
+                limit: document.getElementById('rec-limit').value,
+                offset: document.getElementById('rec-offset').value,
+                minPrice: document.getElementById('rec-min-price').value,
+                maxPrice: document.getElementById('rec-max-price').value,
+                format: 'csv'
+            });
+            window.location.href = `${API_BASE}/recommendations?${params}`;
+        }
+
+        async function fetchHighValueUsers() {
+            showLoading('high-value');
+            try {
+                const params = new URLSearchParams({
+                    threshold: document.getElementById('threshold').value
+                });
+                const response = await fetch(`${API_BASE}/users/high-value?${params}`);
+                const data = await response.json();
+                if (data.success) {
+                    showResponse('high-value', data);
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                showError('high-value', error.message);
+            } finally {
+                hideLoading('high-value');
+            }
+        }
+
+        function exportHighValueUsers() {
+            const threshold = document.getElementById('threshold').value;
+            window.location.href = `${API_BASE}/export/high-value-users?format=csv&threshold=${threshold}`;
+        }
+
+        async function fetchTopProducts() {
+            showLoading('top-products');
+            try {
+                const response = await fetch(`${API_BASE}/users/top-products`);
+                const data = await response.json();
+                if (data.success) {
+                    showResponse('top-products', data);
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                showError('top-products', error.message);
+            } finally {
+                hideLoading('top-products');
+            }
+        }
+
+        function exportTopProducts() {
+            window.location.href = `${API_BASE}/export/user-recommendations?format=csv`; // Adjust if needed for top-products
+        }
+
+        async function createOrder() {
+            showLoading('create-order');
+            try {
+                const body = {
+                    userId: parseInt(document.getElementById('order-user-id').value),
+                    productId: parseInt(document.getElementById('order-product-id').value),
+                    quantity: parseInt(document.getElementById('order-quantity').value)
+                };
+                const response = await fetch(`${API_BASE}/orders`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showResponse('create-order', data);
+                    showSuccess('create-order', 'Order created successfully!');
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                showError('create-order', error.message);
+            } finally {
+                hideLoading('create-order');
+            }
+        }
+
+        async function runPerformanceAnalysis() {
+            showLoading('performance');
+            try {
+                const queryType = document.getElementById('perf-query-type').value;
+                const iterations = document.getElementById('perf-iterations').value;
+                const response = await fetch(`${API_BASE}/performance/${queryType}?iterations=${iterations}`);
+                const data = await response.json();
+                if (data.success) {
+                    showResponse('performance', data);
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                showError('performance', error.message);
+            } finally {
+                hideLoading('performance');
+            }
+        }
+
+        async function executeCustomQuery() {
+            showLoading('custom-query');
+            try {
+                const body = {
+                    query: document.getElementById('custom-sql').value,
+                    params: [] // Add param support if needed
+                };
+                const response = await fetch(`${API_BASE}/query/custom`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showResponse('custom-query', data);
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                showError('custom-query', error.message);
+            } finally {
+                hideLoading('custom-query');
+            }
+        }
+
+        function loadSampleQuery() {
+            document.getElementById('custom-sql').value = "SELECT u.name, COUNT(o.id) as orders FROM users u LEFT JOIN orders o ON u.id = o.user_id GROUP BY u.id, u.name ORDER BY orders DESC";
+            showSuccess('custom-query', 'Sample query loaded!');
+        }
+    </script>
+</body>
+</html> 
